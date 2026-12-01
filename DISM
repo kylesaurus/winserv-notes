@@ -1,0 +1,33 @@
+DISM /Online /Cleanup-Image /RestoreHealth
+
+# Repair using a mounted ISO/WIM image (online):
+DISM /Get-ImageInfo /ImageFile:D:\sources\install.wim
+DISM /Online /Cleanup-Image /RestoreHealth /Source:WIM:D:\sources\install.wim:6 /LimitAccess
+(replace 6 with the matching Windows edition index) -> get-computerinfo -Property windowseditionid
+
+# mount WIM:
+md F:\RepairMount
+dism /Mount-Image /ImageFile:E:\sources\install.wim /Index:INDEX /MountDir:F:\RepairMount /ReadOnly
+
+# release mount:
+dism /Unmount-Image /MountDir:F:\RepairMount /Discard
+
+# check installed packages:
+dism /Image:D:\ /Get-Packages /Format:Table
+
+# check specific package:
+dism /Image:D:\ /Get-PackageInfo /PackageName:"package"
+
+# remove package
+dism /Image:D:\ /Remove-Package /PackageName:"package"
+
+windows + R
+ctrl + shift + enter
+
+net stop wuauserv
+net stop bits
+net stop cryptsvc
+
+manage-bde -status
+manage-bde -unlock D: -RecoveryPassword xxx
+manage-bde -unlock D: -RecoveryKey F:\foo\bar
