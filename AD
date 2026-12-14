@@ -1,0 +1,7 @@
+Active Directory
+
+Move copy security group users:
+
+Get-ADGroupMember -Identity "OldGroupName" | ForEach-Object {
+    Add-ADGroupMember -Identity "NewGroupName" -Members $_.DistinguishedName
+}
